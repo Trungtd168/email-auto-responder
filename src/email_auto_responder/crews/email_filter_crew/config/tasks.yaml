@@ -1,0 +1,132 @@
+filter_emails_task:
+  description: >
+    Classify every email below:
+
+    {emails}
+
+    Decide only whether the EMAIL ITSELF is human-written.
+
+    is_human=true for:
+    - direct human communication,
+    - questions, requests, or instructions,
+    - scheduling messages,
+    - clarifications,
+    - follow-ups or reminders written by a person.
+
+    is_human=false for:
+    - promotions or newsletters,
+    - noreply/system notifications,
+    - OTP/security messages,
+    - receipts or order status,
+    - CI/build alerts,
+    - other clearly automated messages.
+
+    A request is still human-written even if the action must be
+    performed later or outside email.
+
+    A generic or role-based sender address alone is not proof
+    of automation.
+
+    If there is no clear automation evidence, prefer is_human=true.
+
+    Do not decide whether a reply is required.
+
+    Return every email ID exactly once.
+
+  expected_output: >
+    EmailFilterDecisionList containing the exact email_id
+    and is_human for every email.
+
+  agent: email_filter_agent
+
+
+action_required_emails_task:
+  description: >
+    Email ID:
+    {email_id}
+
+    Thread ID:
+    {thread_id}
+
+    Full conversation:
+    {thread}
+
+    Read the full conversation and decide whether an email reply
+    is currently required.
+
+    should_reply=true when the latest relevant incoming message
+    contains an unanswered:
+    - question,
+    - request or instruction,
+    - invitation,
+    - scheduling request,
+    - confirmation request,
+    - clarification,
+    - follow-up.
+
+    A request may still require an email acknowledgement even if
+    the requested action must be completed later or outside email.
+
+    should_reply=false when:
+    - the user already answered or handled the request,
+    - a later message cancelled or withdrew the request,
+    - the conversation is resolved,
+    - the latest message is only a thank-you or acknowledgement,
+    - the latest message is purely informational and expects no reply.
+
+    Do not reject a request only because the requested action
+    cannot be completed immediately.
+
+    Do not write a reply.
+
+    Return the exact Email ID and Thread ID.
+
+  expected_output: >
+    One EmailDecision containing the exact email_id,
+    thread_id, and should_reply.
+
+  agent: email_action_agent
+
+
+draft_responses_task:
+  description: >
+    Email ID:
+    {email_id}
+
+    Thread ID:
+    {thread_id}
+
+    Original sender:
+    {sender}
+
+    Full conversation:
+    {thread}
+
+    Agent 2 has already determined that this conversation
+    requires a reply.
+
+    Write one concise, natural, and relevant email reply
+    in the language of the conversation.
+
+    Use only information supported by the thread.
+
+    Do not invent facts, availability, completed actions,
+    decisions, promises, dates, times, or commitments.
+
+    If the sender requests an action that has not been completed,
+    acknowledge the request without claiming completion.
+
+    If the sender asks for a decision that is not established
+    in the thread, acknowledge it without deciding for the user.
+
+    Preserve the existing subject and prepend "Re:" when appropriate.
+
+    Use CreateDraftTool with the original sender as recipient.
+
+    Create exactly one draft.
+    Do not send the email.
+
+  expected_output: >
+    A short confirmation that the Gmail draft was created successfully.
+
+  agent: email_response_writer

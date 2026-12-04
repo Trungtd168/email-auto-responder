@@ -1,0 +1,20 @@
+{
+  "total": 200,
+  "ground_truth_reply": 100,
+  "ground_truth_no_reply": 100,
+  "tp": 97,
+  "fn": 3,
+  "fp": 6,
+  "tn": 94,
+  "reply_recall": 0.97,
+  "missed_reply_rate": 0.03,
+  "reply_precision": 0.941747572815534,
+  "false_reply_rate": 0.06,
+  "specificity": 0.94,
+  "accuracy": 0.955,
+  "f1": 0.9556650246305418,
+  "batch_size": 10,
+  "seed": 42,
+  "elapsed_seconds": 6526.139748811722,
+  "errors": 0
+}
